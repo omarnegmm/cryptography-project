@@ -618,7 +618,8 @@
     </main>
 
     <script>
-        const API_BASE = 'http://127.0.0.1:8000';
+        const API_BASE = `${location.protocol}//${location.host}`;
+        const WS_BASE = `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}`;
         
         // Navigation
         function switchTab(tabId) {
@@ -677,7 +678,7 @@
         }
 
         function connectWS(endpoint, queueId) {
-            const ws = new WebSocket(`ws://127.0.0.1:8000${endpoint}`);
+            const ws = new WebSocket(`${WS_BASE}${endpoint}`);
             ws.onmessage = (event) => {
                 const data = JSON.parse(event.data);
                 appendLog(queueId, data);

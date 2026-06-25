@@ -673,6 +673,8 @@ async def serve_index():
 # ─────────────────────────────────────────────────────────────────────────────
 
 if __name__ == "__main__":
-    print("\n🔐  Cryptography Suite GUI")
-    print("   Open http://127.0.0.1:8000 in your browser\n")
-    uvicorn.run(app, host="127.0.0.1", port=8000, log_level="warning")
+    port = int(os.environ.get("PORT", 8000))
+    host = os.environ.get("HOST", "127.0.0.1")
+    print(f"\n🔐  Cryptography Suite GUI")
+    print(f"   Open http://{host}:{port} in your browser\n")
+    uvicorn.run(app, host=host, port=port, log_level="warning")
