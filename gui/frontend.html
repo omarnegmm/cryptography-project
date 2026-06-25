@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cryptography Suite</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #050505;
+            --surface-color: rgba(0, 20, 0, 0.7);
+            --surface-hover: rgba(0, 40, 0, 0.8);
+            --border-color: rgba(0, 255, 0, 0.2);
+            --text-primary: #00ff00;
+            --text-secondary: #008800;
+            --accent-primary: #00ff00;
+            --accent-secondary: #00cc00;
+            --success: #00ff00;
+            --error: #ff0000;
+            --warning: #ffff00;
+            --font-sans: 'JetBrains Mono', monospace;
+            --font-display: 'JetBrains Mono', monospace;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            background-image: 
+                linear-gradient(rgba(0, 255, 0, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 0, 0.03) 1px, transparent 1px);
+            background-size: 20px 20px;
+            background-attachment: fixed;
+            overflow-x: hidden;
+        }
+
+        /* Glassmorphism utilities */
+        .glass {
+            background: var(--surface-color);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+            border-right: 1px solid var(--border-color);
+            background: rgba(11, 15, 25, 0.8);
+            backdrop-filter: blur(20px);
+            position: fixed;
+            height: 100vh;
+            z-index: 10;
+        }
+
+        .logo {
+            font-family: var(--font-display);
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--accent-primary);
+            text-shadow: 0 0 10px rgba(0, 255, 0, 0.5);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .nav-item {
+            padding: 12px 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--text-secondary);
+        }
+
+        .nav-item:hover {
+            background: var(--surface-hover);
+            color: var(--text-primary);
+            transform: translateX(4px);
+        }
+
+        .nav-item.active {
+            background: rgba(0, 255, 0, 0.1);
+            color: var(--text-primary);
+            border: 1px solid rgba(0, 255, 0, 0.3);
+            box-shadow: inset 0 0 10px rgba(0, 255, 0, 0.1);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 40px;
+            max-width: 1400px;
+        }
+
+        .page-header {
+            margin-bottom: 32px;
+        }
+
+        .page-title {
+            font-family: var(--font-display);
+            font-size: 32px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .page-subtitle {
+            color: var(--text-secondary);
+            font-size: 16px;
+        }
+
+        /* Sections */
+        .section {
+            display: none;
+            animation: fadeIn 0.4s ease forwards;
+        }
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .card {
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .card-title {
+            font-family: var(--font-display);
+            font-size: 20px;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Buttons & Inputs */
+        .btn {
+            padding: 12px 20px;
+            border-radius: 10px;
+            border: none;
+            font-family: var(--font-sans);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: rgba(0, 255, 0, 0.1);
+            color: var(--text-primary);
+            border: 1px solid var(--accent-primary);
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.2);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            background: rgba(0, 255, 0, 0.2);
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--surface-hover);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+        .btn-danger:hover {
+            background: rgba(239, 68, 68, 0.3);
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .form-label {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        /* Logs console */
+        .console {
+            background: #0f111a;
+            border-radius: 12px;
+            padding: 16px;
+            font-family: var(--font-mono);
+            font-size: 13px;
+            height: 300px;
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .log-line {
+            display: flex;
+            gap: 12px;
+            word-break: break-all;
+        }
+        .log-ts { color: var(--text-secondary); white-space: nowrap; }
+        .log-info { color: var(--text-primary); }
+        .log-success { color: var(--success); }
+        .log-error { color: var(--error); }
+        .log-warning { color: var(--warning); }
+        .log-key { color: var(--accent-secondary); }
+
+        /* Status Badge */
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            background: rgba(255,255,255,0.1);
+        }
+        .status.active {
+            background: rgba(16, 185, 129, 0.2);
+            color: #34d399;
+        }
+        .status.inactive {
+            background: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+        }
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        /* File Upload Area */
+        .file-upload-area {
+            border: 2px dashed var(--border-color);
+            border-radius: 16px;
+            padding: 40px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            background: rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+        .file-upload-area:hover, .file-upload-area.dragover {
+            border-color: var(--accent-primary);
+            background: rgba(59, 130, 246, 0.05);
+        }
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 8px;
+        }
+
+        /* Utils */
+        .mb-4 { margin-bottom: 16px; }
+        .mt-4 { margin-top: 16px; }
+        .flex { display: flex; }
+        .gap-2 { gap: 8px; }
+        .gap-4 { gap: 16px; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.3); }
+    </style>
+</head>
+<body>
+
+    <nav class="sidebar">
+        <div class="logo">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            CryptoSuite
+        </div>
+        <div class="nav-menu">
+            <div class="nav-item active" onclick="switchTab('dashboard')">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>
+                Network Simulator
+            </div>
+            <div class="nav-item" onclick="switchTab('client')">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+                Client Demo
+            </div>
+            <div class="nav-item" onclick="switchTab('tools')">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
+                Crypto Tools
+            </div>
+            <div class="nav-item" onclick="switchTab('files')">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg>
+                File Encryption
+            </div>
+            <div class="nav-item" onclick="switchTab('benchmark')">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"></path></svg>
+                Performance Analysis
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="section active">
+            <div class="page-header">
+                <h1 class="page-title">Network Simulator</h1>
+                <p class="page-subtitle">Manage the Certificate Authority and Application Server</p>
+            </div>
+
+            <div class="grid">
+                <!-- CA Card -->
+                <div class="card glass">
+                    <div class="card-title">
+                        Certificate Authority (CA)
+                        <span id="ca-status" class="status inactive"><div class="status-dot"></div> Stopped</span>
+                    </div>
+                    <p style="color: var(--text-secondary); font-size: 14px;">The CA issues ElGamal certificates to verify the server's identity.</p>
+                    <div class="flex gap-4">
+                        <button class="btn btn-primary" onclick="startCA()">Start CA</button>
+                        <button class="btn btn-danger" onclick="stopCA()">Stop CA</button>
+                    </div>
+                    <div class="console mt-4" id="ca-console"></div>
+                </div>
+
+                <!-- Server Card -->
+                <div class="card glass">
+                    <div class="card-title">
+                        Application Server
+                        <span id="server-status" class="status inactive"><div class="status-dot"></div> Stopped</span>
+                    </div>
+                    <p style="color: var(--text-secondary); font-size: 14px;">The Server requests a cert, then accepts client connections via ECDH.</p>
+                    <div class="flex gap-4">
+                        <button class="btn btn-primary" onclick="startServer()">Start Server</button>
+                        <button class="btn btn-danger" onclick="stopServer()">Stop Server</button>
+                    </div>
+                    <div class="console mt-4" id="server-console"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Client Section -->
+        <section id="client" class="section">
+            <div class="page-header">
+                <h1 class="page-title">Client Simulator</h1>
+                <p class="page-subtitle">Simulate a client connection and full cryptographic handshake</p>
+            </div>
+            <div class="card glass">
+                <div class="flex gap-4 mb-4">
+                    <button class="btn btn-primary" onclick="runClient()">Connect & Run Handshake</button>
+                    <button class="btn btn-secondary" onclick="document.getElementById('client-console').innerHTML=''">Clear Console</button>
+                </div>
+                <div class="console" id="client-console" style="height: 500px;"></div>
+            </div>
+        </section>
+
+        <!-- Tools Section -->
+        <section id="tools" class="section">
+            <div class="page-header">
+                <h1 class="page-title">Cryptographic Tools</h1>
+                <p class="page-subtitle">Test and interact with individual cryptographic primitives</p>
+            </div>
+            
+            <div class="grid">
+                <!-- Text Encryption -->
+                <div class="card glass">
+                    <div class="card-title">Text Encryption</div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Algorithm</label>
+                        <select id="tool-algo">
+                            <option value="chacha20">ChaCha20</option>
+                            <option value="rc4">RC4</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Plaintext / Ciphertext</label>
+                        <textarea id="tool-text" rows="3" placeholder="Enter text or hex ciphertext..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Key (Hex or Text)</label>
+                        <input type="text" id="tool-key" placeholder="Required for Decrypt. Leave blank to auto-generate for Encrypt.">
+                    </div>
+                    <div class="form-group chacha-only">
+                        <label class="form-label">Nonce (Hex)</label>
+                        <input type="text" id="tool-nonce" placeholder="For ChaCha20 decryption">
+                    </div>
+                    
+                    <div class="flex gap-4 mt-4">
+                        <button class="btn btn-primary" onclick="toolEncrypt()">Encrypt</button>
+                        <button class="btn btn-secondary" onclick="toolDecrypt()">Decrypt (from Hex)</button>
+                    </div>
+                    <div class="console mt-4" id="tool-result" style="height: 150px;"></div>
+                </div>
+
+                <!-- Demos -->
+                <div class="flex" style="flex-direction: column; gap: 24px;">
+                    <div class="card glass">
+                        <div class="card-title">ECDH Key Exchange Demo</div>
+                        <p style="font-size: 14px; color: var(--text-secondary);">Simulates Alice and Bob generating ephemeral keys and deriving a shared secret.</p>
+                        <button class="btn btn-secondary mt-4" onclick="runEcdhDemo()">Run ECDH Demo</button>
+                        <div class="console mt-4" id="ecdh-result" style="height: 120px;"></div>
+                    </div>
+                    
+                    <div class="card glass">
+                        <div class="card-title">ElGamal KeyGen</div>
+                        <button class="btn btn-secondary" onclick="runElgamalKeygen()">Generate 256-bit Keys</button>
+                        <div class="console mt-4" id="elgamal-result" style="height: 120px;"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- File Encryption Section -->
+        <section id="files" class="section">
+            <div class="page-header">
+                <h1 class="page-title">File Encryption</h1>
+                <p class="page-subtitle">Encrypt or decrypt files securely using symmetric ciphers</p>
+            </div>
+
+            <div class="card glass" style="max-width: 800px; margin: 0 auto;">
+                <div class="flex gap-4 mb-4">
+                    <div class="form-group" style="flex: 1;">
+                        <label class="form-label">Algorithm</label>
+                        <select id="file-algo">
+                            <option value="chacha20">ChaCha20 (Recommended)</option>
+                            <option value="rc4">RC4</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="flex: 2;">
+                        <label class="form-label">Key (Hex)</label>
+                        <input type="text" id="file-key" placeholder="Enter key in hex (or leave empty to generate)">
+                    </div>
+                </div>
+                <div class="form-group mb-4" id="file-nonce-group">
+                    <label class="form-label">Nonce (Hex) - Required for ChaCha20 Decryption</label>
+                    <input type="text" id="file-nonce" placeholder="Enter nonce in hex">
+                </div>
+
+                <div class="file-upload-area" id="drop-zone" onclick="document.getElementById('file-input').click()">
+                    <div class="upload-icon">📄</div>
+                    <h3>Drag & Drop your file here</h3>
+                    <p style="color: var(--text-secondary)">or click to browse</p>
+                    <input type="file" id="file-input" style="display: none;" onchange="handleFileSelect(event)">
+                    <div id="file-name" style="font-family: var(--font-mono); color: var(--accent-primary); margin-top: 8px;"></div>
+                </div>
+
+                <div class="flex gap-4 mt-4" style="justify-content: center;">
+                    <button class="btn btn-primary" onclick="processFile('encrypt')">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                        Encrypt File
+                    </button>
+                    <button class="btn btn-secondary" onclick="processFile('decrypt')">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path><path d="M12 15v2"></path></svg>
+                        Decrypt File
+                    </button>
+                </div>
+                
+                <div id="file-result" class="mt-4" style="text-align: center; color: var(--success); font-weight: 500;"></div>
+            </div>
+        </section>
+
+        <!-- Benchmark Section -->
+        <section id="benchmark" class="section">
+            <div class="page-header" style="display:flex; justify-content: space-between; align-items:center;">
+                <div>
+                    <h1 class="page-title">Performance Analysis</h1>
+                    <p class="page-subtitle">Computation & Communication Cost Benchmark</p>
+                </div>
+                <div style="font-family:var(--font-display); color:var(--text-secondary);"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent-primary)" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"></path></svg></div>
+            </div>
+            
+            <div class="flex gap-4" style="align-items: flex-start;">
+                <!-- Config Panel -->
+                <div class="card glass" style="width: 280px; flex-shrink: 0;">
+                    <div class="card-title" style="font-size: 16px;">Benchmark Config</div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Data Sizes (bytes):</label>
+                        <div class="flex" style="flex-direction: column; gap: 8px; margin-top: 8px;">
+                            <label><input type="checkbox" class="bench-size" value="64" checked> 64B</label>
+                            <label><input type="checkbox" class="bench-size" value="256" checked> 256B</label>
+                            <label><input type="checkbox" class="bench-size" value="1024" checked> 1KB</label>
+                            <label><input type="checkbox" class="bench-size" value="4096" checked> 4KB</label>
+                            <label><input type="checkbox" class="bench-size" value="16384" checked> 16KB</label>
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-primary" style="width: 100%; margin-top: 16px;" onclick="runBenchmark()">
+                        ▶ RUN BENCHMARK
+                    </button>
+                    <button class="btn btn-secondary" style="width: 100%; margin-top: 8px; border: 1px solid var(--text-secondary);" onclick="exportBenchmarkTable()">
+                        EXPORT TABLE
+                    </button>
+                    <button class="btn btn-secondary" style="width: 100%; margin-top: 8px;" onclick="clearBenchmark()">
+                        🗑 CLEAR
+                    </button>
+                    
+                    <div class="card-title mt-4" style="font-size: 14px; border-top: 1px solid var(--border-color); padding-top: 16px;">Summary</div>
+                    <div style="font-family: var(--font-mono); font-size: 12px; display: flex; flex-direction: column; gap: 8px;">
+                        <div class="flex" style="justify-content: space-between;">
+                            <span style="color: var(--text-secondary);">Fastest:</span>
+                            <span id="bench-fastest" style="color: var(--accent-primary);">-</span>
+                        </div>
+                        <div class="flex" style="justify-content: space-between;">
+                            <span style="color: var(--text-secondary);">Most compact:</span>
+                            <span id="bench-compact" style="color: var(--accent-primary);">-</span>
+                        </div>
+                        <div class="flex" style="justify-content: space-between;">
+                            <span style="color: var(--text-secondary);">Best overall:</span>
+                            <span id="bench-overall" style="color: var(--accent-primary);">-</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Results Panel -->
+                <div style="flex: 1; display: flex; flex-direction: column; gap: 24px; min-width: 0;">
+                    <div class="card glass">
+                        <div class="card-title" style="font-size: 16px;">Results Table</div>
+                        <div style="overflow-x: auto;">
+                            <table id="bench-table" style="width: 100%; border-collapse: collapse; text-align: right; font-family: var(--font-mono); font-size: 13px; white-space: nowrap;">
+                                <thead>
+                                    <tr style="border-bottom: 1px solid var(--border-color); color: var(--text-secondary);">
+                                        <th style="padding: 8px; text-align: left;">Algorithm</th>
+                                        <th style="padding: 8px;">Data Size</th>
+                                        <th style="padding: 8px;">Enc Time (ms)</th>
+                                        <th style="padding: 8px;">Dec Time (ms)</th>
+                                        <th style="padding: 8px;">CT Size (B)</th>
+                                        <th style="padding: 8px;">Overhead</th>
+                                        <th style="padding: 8px;">Mem (KB)</th>
+                                        <th style="padding: 8px; text-align: center;">Correct</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="bench-tbody">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div class="card glass">
+                        <div class="card-title" style="font-size: 16px;">Encryption Time Chart (ASCII)</div>
+                        <div class="console" id="bench-chart" style="height: 250px; font-size: 12px; line-height: 1.2;"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const API_BASE = 'http://127.0.0.1:8000';
+        
+        // Navigation
+        function switchTab(tabId) {
+            document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+
+        // --- Network Simulator ---
+
+        async function fetchStatus() {
+            try {
+                const caRes = await fetch(`${API_BASE}/api/ca/status`);
+                const caData = await caRes.json();
+                updateStatusBadge('ca-status', caData.running);
+
+                const srvRes = await fetch(`${API_BASE}/api/server/status`);
+                const srvData = await srvRes.json();
+                updateStatusBadge('server-status', srvData.running);
+            } catch (e) {
+                console.error("API offline");
+            }
+        }
+
+        function updateStatusBadge(id, isRunning) {
+            const el = document.getElementById(id);
+            if (isRunning) {
+                el.className = 'status active';
+                el.innerHTML = '<div class="status-dot"></div> Running';
+            } else {
+                el.className = 'status inactive';
+                el.innerHTML = '<div class="status-dot"></div> Stopped';
+            }
+        }
+
+        async function startCA() { await fetch(`${API_BASE}/api/ca/start`, {method: 'POST'}); fetchStatus(); }
+        async function stopCA() { await fetch(`${API_BASE}/api/ca/stop`, {method: 'POST'}); fetchStatus(); }
+        async function startServer() { await fetch(`${API_BASE}/api/server/start`, {method: 'POST'}); fetchStatus(); }
+        async function stopServer() { await fetch(`${API_BASE}/api/server/stop`, {method: 'POST'}); fetchStatus(); }
+        async function runClient() { await fetch(`${API_BASE}/api/client/connect`, {method: 'POST'}); }
+
+        // --- WebSockets ---
+        
+        function appendLog(queueId, msgObj) {
+            const container = document.getElementById(queueId);
+            const line = document.createElement('div');
+            line.className = 'log-line';
+            line.innerHTML = `
+                <span class="log-ts">[${msgObj.ts}]</span>
+                <span class="log-${msgObj.level}">${msgObj.msg}</span>
+            `;
+            container.appendChild(line);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function connectWS(endpoint, queueId) {
+            const ws = new WebSocket(`ws://127.0.0.1:8000${endpoint}`);
+            ws.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                appendLog(queueId, data);
+            };
+            ws.onclose = () => {
+                setTimeout(() => connectWS(endpoint, queueId), 2000);
+            };
+        }
+
+        // --- Crypto Tools ---
+
+        document.getElementById('tool-algo').addEventListener('change', (e) => {
+            const chachaFields = document.querySelectorAll('.chacha-only');
+            if(e.target.value === 'chacha20') {
+                chachaFields.forEach(f => f.style.display = 'flex');
+            } else {
+                chachaFields.forEach(f => f.style.display = 'none');
+            }
+        });
+
+        async function toolEncrypt() {
+            const algo = document.getElementById('tool-algo').value;
+            const text = document.getElementById('tool-text').value;
+            const key = document.getElementById('tool-key').value;
+            
+            const formData = new FormData();
+            formData.append('text', text);
+            if (algo === 'rc4') formData.append('key', key || 'defaultkey');
+            if (algo === 'chacha20') formData.append('key_hex', key);
+            
+            const res = await fetch(`${API_BASE}/api/tools/${algo}/encrypt`, {
+                method: 'POST',
+                body: formData
+            });
+            const data = await res.json();
+            document.getElementById('tool-result').innerHTML = JSON.stringify(data, null, 2).replace(/\n/g, '<br>');
+        }
+
+        async function toolDecrypt() {
+            const algo = document.getElementById('tool-algo').value;
+            const text = document.getElementById('tool-text').value;
+            const key = document.getElementById('tool-key').value;
+            const nonce = document.getElementById('tool-nonce').value;
+            
+            const formData = new FormData();
+            formData.append('ciphertext_hex', text);
+            if (algo === 'rc4') formData.append('key', key);
+            if (algo === 'chacha20') {
+                formData.append('key_hex', key);
+                formData.append('nonce_hex', nonce);
+            }
+            
+            const res = await fetch(`${API_BASE}/api/tools/${algo}/decrypt`, {
+                method: 'POST',
+                body: formData
+            });
+            const data = await res.json();
+            document.getElementById('tool-result').innerHTML = JSON.stringify(data, null, 2).replace(/\n/g, '<br>');
+        }
+
+        async function runEcdhDemo() {
+            const res = await fetch(`${API_BASE}/api/tools/ecdh/demo`, {method: 'POST'});
+            const data = await res.json();
+            document.getElementById('ecdh-result').innerHTML = JSON.stringify(data, null, 2).replace(/\n/g, '<br>');
+        }
+
+        async function runElgamalKeygen() {
+            const res = await fetch(`${API_BASE}/api/tools/elgamal/keygen`, {method: 'POST'});
+            const data = await res.json();
+            document.getElementById('elgamal-result').innerHTML = JSON.stringify(data, null, 2).replace(/\n/g, '<br>');
+        }
+
+        // --- File Encryption ---
+
+        document.getElementById('file-algo').addEventListener('change', (e) => {
+            const nonceGroup = document.getElementById('file-nonce-group');
+            nonceGroup.style.display = e.target.value === 'chacha20' ? 'flex' : 'none';
+        });
+
+        const dropZone = document.getElementById('drop-zone');
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+        });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            if (e.dataTransfer.files.length) {
+                document.getElementById('file-input').files = e.dataTransfer.files;
+                handleFileSelect({target: {files: e.dataTransfer.files}});
+            }
+        });
+
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                document.getElementById('file-name').textContent = `Selected: ${file.name} (${(file.size/1024).toFixed(2)} KB)`;
+            }
+        }
+
+        async function processFile(action) {
+            const fileInput = document.getElementById('file-input');
+            const file = fileInput.files[0];
+            const algo = document.getElementById('file-algo').value;
+            const key = document.getElementById('file-key').value;
+            const nonce = document.getElementById('file-nonce').value;
+            const resultDiv = document.getElementById('file-result');
+
+            if (!file) {
+                resultDiv.style.color = 'var(--error)';
+                resultDiv.textContent = 'Please select a file first.';
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('algorithm', algo);
+            if (key) formData.append('key_hex', key);
+            if (nonce) formData.append('nonce_hex', nonce);
+
+            resultDiv.style.color = 'var(--text-secondary)';
+            resultDiv.textContent = `Processing ${action}...`;
+
+            try {
+                const res = await fetch(`${API_BASE}/api/file/${action}`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (res.ok) {
+                    // Extract headers to show keys
+                    const outKey = res.headers.get('X-Key-Hex');
+                    const outNonce = res.headers.get('X-Nonce-Hex');
+                    
+                    // Create download link
+                    const blob = await res.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    
+                    // Try to get filename from Content-Disposition
+                    const disposition = res.headers.get('Content-Disposition');
+                    let filename = action === 'encrypt' ? file.name + '.enc' : file.name.replace('.enc', '') + '.dec';
+                    if (disposition && disposition.indexOf('filename=') !== -1) {
+                        const matches = /filename="([^"]+)"/.exec(disposition);
+                        if (matches != null && matches[1]) filename = matches[1];
+                    }
+                    
+                    a.download = filename;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    window.URL.revokeObjectURL(url);
+
+                    let msg = `Successfully ${action}ed file! Download started.`;
+                    if (action === 'encrypt') {
+                        if (outKey) document.getElementById('file-key').value = outKey;
+                        if (outNonce) document.getElementById('file-nonce').value = outNonce;
+                        msg += `<br><span style="color:var(--text-primary); font-size:12px; margin-top:8px; display:block;">Save these parameters to decrypt it later. Key/Nonce have been auto-filled.</span>`;
+                    }
+                    resultDiv.style.color = 'var(--success)';
+                    resultDiv.innerHTML = msg;
+                } else {
+                    const err = await res.json();
+                    resultDiv.style.color = 'var(--error)';
+                    resultDiv.textContent = `Error: ${err.error || 'Request failed'}`;
+                }
+            } catch (error) {
+                resultDiv.style.color = 'var(--error)';
+                resultDiv.textContent = `Network error: ${error.message}`;
+            }
+        }
+
+        // --- Performance Benchmarking ---
+        
+        let benchmarkResults = [];
+
+        function formatSize(bytes) {
+            if (bytes >= 1048576) return (bytes / 1048576) + "MB";
+            if (bytes >= 1024) return (bytes / 1024) + "KB";
+            return bytes + "B";
+        }
+
+        async function runBenchmark() {
+            const checkboxes = document.querySelectorAll('.bench-size:checked');
+            const sizes = Array.from(checkboxes).map(cb => parseInt(cb.value));
+            
+            if (sizes.length === 0) {
+                alert("Please select at least one data size.");
+                return;
+            }
+            
+            const tbody = document.getElementById('bench-tbody');
+            tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:20px; color:var(--accent-primary);">Running benchmark... this may take a moment.</td></tr>';
+            
+            try {
+                const res = await fetch(`${API_BASE}/api/benchmark`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        sizes: sizes,
+                        algorithms: ['RC4', 'ChaCha20']
+                    })
+                });
+                
+                if (res.ok) {
+                    const data = await res.json();
+                    benchmarkResults = data.results;
+                    renderBenchmarkTable();
+                    updateBenchmarkSummary();
+                    renderBenchmarkChart();
+                } else {
+                    const err = await res.json();
+                    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--error);">Error: ${err.error}</td></tr>`;
+                }
+            } catch (e) {
+                tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--error);">Network Error: ${e.message}</td></tr>`;
+            }
+        }
+
+        function renderBenchmarkTable() {
+            const tbody = document.getElementById('bench-tbody');
+            tbody.innerHTML = '';
+            
+            benchmarkResults.forEach(r => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td style="padding: 8px; text-align: left; color: ${r.algorithm === 'RC4' ? 'var(--accent-primary)' : 'var(--text-secondary)'}">${r.algorithm}</td>
+                    <td style="padding: 8px;">${formatSize(r.data_size)}</td>
+                    <td style="padding: 8px;">${r.enc_time.toFixed(3)}</td>
+                    <td style="padding: 8px;">${r.dec_time.toFixed(3)}</td>
+                    <td style="padding: 8px;">${r.ct_size}</td>
+                    <td style="padding: 8px;">+${r.overhead}B</td>
+                    <td style="padding: 8px;">${r.mem_kb.toFixed(1)}</td>
+                    <td style="padding: 8px; text-align: center;">${r.correct ? '✓' : '✗'}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function updateBenchmarkSummary() {
+            if (!benchmarkResults.length) return;
+            
+            // Fastest (avg enc + dec time)
+            const rc4Avg = benchmarkResults.filter(r => r.algorithm === 'RC4').reduce((sum, r) => sum + r.enc_time + r.dec_time, 0);
+            const chachaAvg = benchmarkResults.filter(r => r.algorithm === 'ChaCha20').reduce((sum, r) => sum + r.enc_time + r.dec_time, 0);
+            
+            document.getElementById('bench-fastest').innerHTML = rc4Avg < chachaAvg ? 'RC4' : 'ChaCha20';
+            
+            // Most compact
+            const rc4Oh = benchmarkResults.filter(r => r.algorithm === 'RC4').reduce((sum, r) => sum + r.overhead, 0);
+            const chachaOh = benchmarkResults.filter(r => r.algorithm === 'ChaCha20').reduce((sum, r) => sum + r.overhead, 0);
+            
+            let compactStr = 'Tie';
+            if (rc4Oh < chachaOh) compactStr = 'RC4';
+            else if (chachaOh < rc4Oh) compactStr = 'ChaCha20';
+            document.getElementById('bench-compact').innerHTML = compactStr;
+            
+            // Best overall
+            document.getElementById('bench-overall').innerHTML = 'ChaCha20 (Secure)';
+        }
+
+        function renderBenchmarkChart() {
+            const chartDiv = document.getElementById('bench-chart');
+            if (!benchmarkResults.length) {
+                chartDiv.innerHTML = '';
+                return;
+            }
+            
+            let html = '<div style="color:var(--text-secondary); margin-bottom:8px;">ENCRYPTION TIME COMPARISON<br>Label       RC4                                      ChaCha20</div>';
+            
+            const maxTime = Math.max(...benchmarkResults.map(r => r.enc_time));
+            
+            // Group by data size
+            const sizes = [...new Set(benchmarkResults.map(r => r.data_size))].sort((a,b) => a-b);
+            
+            sizes.forEach(size => {
+                const rc4 = benchmarkResults.find(r => r.algorithm === 'RC4' && r.data_size === size);
+                const chacha = benchmarkResults.find(r => r.algorithm === 'ChaCha20' && r.data_size === size);
+                
+                const label = formatSize(size).padEnd(6, ' ');
+                
+                if (rc4) {
+                    const barLen = Math.max(1, Math.floor((rc4.enc_time / maxTime) * 40));
+                    html += `<div><span style="color:var(--warning);">${label}</span> <span style="color:var(--accent-primary);">RC4     </span> <span style="background:var(--warning); color:var(--bg-color); display:inline-block; width:${barLen * 6}px;">&nbsp;</span> <span style="color:var(--warning);">${rc4.enc_time.toFixed(3)}ms</span></div>`;
+                }
+                
+                if (chacha) {
+                    const barLen = Math.max(1, Math.floor((chacha.enc_time / maxTime) * 40));
+                    html += `<div><span style="color:var(--warning);">${label}</span> <span style="color:var(--text-secondary);">ChaCha20</span> <span style="background:var(--warning); color:var(--bg-color); display:inline-block; width:${barLen * 6}px; opacity: 0.6;">&nbsp;</span> <span style="color:var(--warning);">${chacha.enc_time.toFixed(3)}ms</span></div>`;
+                }
+            });
+            
+            chartDiv.innerHTML = html;
+        }
+
+        function clearBenchmark() {
+            benchmarkResults = [];
+            document.getElementById('bench-tbody').innerHTML = '';
+            document.getElementById('bench-chart').innerHTML = '';
+            document.getElementById('bench-fastest').innerHTML = '-';
+            document.getElementById('bench-compact').innerHTML = '-';
+            document.getElementById('bench-overall').innerHTML = '-';
+        }
+
+        function exportBenchmarkTable() {
+            if (!benchmarkResults.length) {
+                alert("No data to export.");
+                return;
+            }
+            
+            let csv = "Algorithm,DataSize(B),EncTime(ms),DecTime(ms),CTSize(B),Overhead,Mem(KB),Correct\n";
+            benchmarkResults.forEach(r => {
+                csv += `${r.algorithm},${r.data_size},${r.enc_time},${r.dec_time},${r.ct_size},${r.overhead},${r.mem_kb},${r.correct}\n`;
+            });
+            
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = "benchmark_results.csv";
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            window.URL.revokeObjectURL(url);
+        }
+
+        // Init
+        fetchStatus();
+        setInterval(fetchStatus, 5000); // Polling for status
+        connectWS('/ws/ca', 'ca-console');
+        connectWS('/ws/server', 'server-console');
+        connectWS('/ws/client', 'client-console');
+
+    </script>
+</body>
+</html>
